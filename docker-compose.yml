@@ -1,0 +1,40 @@
+version: "3.8"
+
+services:
+  payments-service:
+    image: payments-service:latest
+    build:
+      context: .
+      dockerfile: Dockerfile
+    container_name: payments_service
+    ports:
+      - "5003:8080" # Exposed port
+    environment:
+      - ASPNETCORE_ENVIRONMENT=Production
+      - ConnectionStrings__MongoConnection=mongodb://admin:Your_password123@payments_mongodb:27017/PaymentsDb?authSource=admin
+      - RabbitMQHost=shared_rabbitmq
+      - RabbitMQPort=5672
+      - RabbitMQUser=admin
+      - RabbitMQPassword=Your_password123
+    networks:
+      - microservices_net
+    depends_on:
+      - rabbitmq-check
+      - mongo-check
+
+  # Helper to wait for RabbitMQ
+  rabbitmq-check:
+    image: busybox
+    command: sh -c "until nc -z shared_rabbitmq 5672; do echo waiting for rabbitmq; sleep 2; done;"
+    networks:
+      - microservices_net
+
+  mongo-check:
+    image: busybox
+    command: sh -c "until nc -z payments_mongodb 27017; do echo waiting for mongo; sleep 2; done;"
+    networks:
+      - microservices_net
+
+networks:
+  microservices_net:
+    external: true

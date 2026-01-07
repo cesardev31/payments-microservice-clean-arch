@@ -1,0 +1,6 @@
+@payments_microservice_clean_arch_HostAddress = http://localhost:5120
+
+GET {{payments_microservice_clean_arch_HostAddress}}/weatherforecast/
+Accept: application/json
+
+###
